@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { studyWeeks } from "@/db/schema";
-import { getChatGPTUser } from "../../chatgpt-auth";
+import { readPatchRequest } from "../patch-request";
 import { exercises, weeks } from "../../curriculum";
 import type { WeekPatch } from "../../records";
 
@@ -28,23 +28,9 @@ const payloadSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const user = await getChatGPTUser();
-  if (!user) return Response.json({ error: "Sign in to save progress." }, { status: 401 });
-  if (!request.headers.get("content-type")?.startsWith("application/json")) {
-    return Response.json({ error: "Expected JSON." }, { status: 415 });
-  }
-  let body: unknown;
-  try {
-    const text = await request.text();
-    if (new TextEncoder().encode(text).length > 64_000) {
-      return Response.json({ error: "The update is too large." }, { status: 413 });
-    }
-    body = JSON.parse(text);
-  } catch {
-    return Response.json({ error: "Invalid JSON." }, { status: 400 });
-  }
-
-  const result = payloadSchema.safeParse(body);
+  const input = await readPatchRequest(request);
+  if (input instanceof Response) return input;
+  const result = payloadSchema.safeParse(input.body);
   if (!result.success || !Object.keys(result.data.patch).length) {
     return Response.json({ error: "Invalid week update." }, { status: 400 });
   }
@@ -54,7 +40,7 @@ export async function PATCH(request: Request) {
     // Merge independent fields in one statement so concurrent updates to notes
     // and exercise progress do not replace one another.
     const record: WeekPatch = patch;
-    await getDb().insert(studyWeeks).values({ userId: user.userId, week, record })
+    await getDb().insert(studyWeeks).values({ userId: input.userId, week, record })
       .onConflictDoUpdate({
         target: [studyWeeks.userId, studyWeeks.week],
         set: { record: sql`json_patch(${studyWeeks.record}, ${JSON.stringify(record)})` },

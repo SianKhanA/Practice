@@ -1,6 +1,6 @@
 export const researchWeeks = [
-  ["Read your first paper", "Read S. Keshav’s guide, then skim Leo Breiman’s Random Forests. Write the question it asks and its main contribution in your own words."],
-  ["Start a paper library", "Set up Zotero. Save Random Forests and one paper from Google Scholar or ACL Anthology. Record a method, result, and limitation for each."],
+  ["Research fundamentals and first paper", "Set up Zotero, read S. Keshav’s guide, and summarize Leo Breiman’s Random Forests."],
+  ["Explore NLP and RAG research", "Read the original RAG paper, save three relevant references, and draft candidate questions using the FlyRank assignment."],
   ["Try three search terms", "Search for explainable ML, Bangla NLP, and RAG evaluation. Save one promising paper in each area and write what interests you."],
   ["Compare two papers", "Add two papers to a literature matrix. Compare their datasets, baselines, metrics, and limitations."],
   ["Pick a tentative area", "Choose one area to focus on for a few weeks. Keep a shortlist of papers and explain why the area fits the data and compute you have."],
